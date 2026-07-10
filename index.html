@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tính điểm xét tuyển - ĐH Khoa học Sức khỏe 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F2F6F4;
+    --surface: #FFFFFF;
+    --ink: #0E2A28;
+    --ink-soft: #4A625F;
+    --line: #DCE6E2;
+    --primary: #0B4F4A;
+    --primary-dark: #082F2C;
+    --primary-tint: #E4F0EC;
+    --accent: #E0983B;
+    --accent-tint: #FBEBD4;
+    --good: #1E8E5A;
+    --good-tint: #E4F5EC;
+    --bad: #C1443A;
+    --bad-tint: #FBEAE8;
+    --radius: 14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',sans-serif;}
+  body{line-height:1.5;}
+  h1,h2,h3{font-family:'Fraunces',serif;font-weight:600;margin:0;color:var(--primary-dark);}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px 80px;}
+
+  header.top{background:linear-gradient(180deg,var(--primary) 0%, var(--primary-dark) 100%);color:#fff;padding:36px 0 46px;position:relative;overflow:hidden;}
+  header.top .wrap{position:relative;z-index:2;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+  header.top h1{color:#fff;font-size:clamp(26px,4vw,36px);max-width:640px;}
+  header.top p.sub{color:#CFE3DE;max-width:560px;margin-top:12px;font-size:15px;}
+  .ecg{position:absolute;left:0;right:0;bottom:-2px;height:64px;opacity:.55;}
+  .ecg path{stroke:var(--accent);stroke-width:2;fill:none;}
+
+  .disclaimer{background:var(--accent-tint);border:1px solid #EAC48A;border-radius:var(--radius);padding:14px 18px;font-size:13.5px;color:#6B4A17;margin:26px 0;}
+  .disclaimer b{color:#5B3B0E;}
+  .disclaimer ul{margin:8px 0 0;padding-left:20px;}
+  .disclaimer li{margin-bottom:4px;}
+
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-top:22px;overflow:hidden;}
+  .step-head{display:flex;align-items:center;gap:14px;padding:20px 24px;border-bottom:1px solid var(--line);}
+  .step-num{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--primary);background:var(--primary-tint);border-radius:8px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;flex:none;}
+  .step-head h2{font-size:19px;}
+  .step-head .hint{font-size:13px;color:var(--ink-soft);margin-top:2px;font-family:'IBM Plex Sans',sans-serif;font-weight:400;}
+  .step-body{padding:22px 24px 26px;}
+
+  label{display:block;font-size:13px;color:var(--ink-soft);margin-bottom:6px;font-weight:500;}
+  select, input[type=number], input[type=text]{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;
+    font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--ink);
+  }
+  select{font-family:'IBM Plex Sans',sans-serif;}
+  input:focus, select:focus{outline:2px solid var(--primary);outline-offset:1px;}
+  .field{margin-bottom:14px;}
+  .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .row2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+  @media(max-width:560px){.row3{grid-template-columns:1fr;}.row2{grid-template-columns:1fr;}}
+
+  .toggle-line{display:flex;align-items:center;gap:9px;margin:10px 0 16px;font-size:13.5px;color:var(--ink-soft);}
+  .toggle-line input{width:auto;}
+
+  .subtable{width:100%;border-collapse:collapse;margin-top:4px;}
+  .subtable th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft);text-align:left;padding:6px 8px;font-weight:600;}
+  .subtable td{padding:5px 6px;}
+  .subtable input{padding:8px 10px;font-size:14px;}
+  .subtable td:first-child{font-size:13.5px;color:var(--ink-soft);white-space:nowrap;padding-right:10px;}
+
+  .note{font-size:12.5px;color:var(--ink-soft);margin-top:8px;}
+  .note.warn{color:#8A5A16;background:var(--accent-tint);border:1px solid #EAC48A;padding:8px 10px;border-radius:8px;}
+  .note.law{color:#3A5B57;background:var(--primary-tint);padding:8px 10px;border-radius:8px;margin-top:10px;}
+
+  fieldset{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px;}
+  fieldset legend{font-size:13px;font-weight:600;color:var(--primary);padding:0 6px;}
+
+  .result{background:var(--primary-dark);color:#fff;border-radius:18px;padding:26px 26px 24px;margin-top:28px;position:sticky;bottom:14px;box-shadow:0 12px 30px rgba(8,47,44,.35);}
+  .result-top{display:flex;align-items:center;gap:22px;flex-wrap:wrap;}
+  .gauge{flex:none;}
+  .result-score .big{font-family:'IBM Plex Mono',monospace;font-size:44px;font-weight:600;line-height:1;}
+  .result-score .big span{font-size:20px;color:#9FC9C0;}
+  .result-score .label{font-size:12.5px;color:#9FC9C0;text-transform:uppercase;letter-spacing:.08em;margin-top:4px;}
+  .status-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 14px;border-radius:999px;font-size:12.5px;font-weight:700;margin-top:10px;}
+  .status-pill.pass{background:var(--good-tint);color:var(--good);}
+  .status-pill.fail{background:var(--bad-tint);color:var(--bad);}
+  .breakdown{margin-top:20px;border-top:1px solid rgba(255,255,255,.15);padding-top:16px;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+  @media(max-width:720px){.breakdown{grid-template-columns:repeat(2,1fr);}}
+  .bd-item .k{font-size:11.5px;color:#9FC9C0;text-transform:uppercase;letter-spacing:.05em;}
+  .bd-item .v{font-family:'IBM Plex Mono',monospace;font-size:17px;margin-top:2px;}
+  .ref{margin-top:16px;font-size:12.5px;color:#AFCFC8;}
+  .assumption{margin-top:10px;font-size:12px;color:#F3D9A8;background:rgba(224,152,59,.12);border:1px solid rgba(224,152,59,.35);padding:8px 10px;border-radius:8px;}
+
+  .lawbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-top:22px;padding:22px 24px;}
+  .lawbox h2{font-size:18px;margin-bottom:12px;}
+  .lawbox .src{margin-bottom:14px;padding-bottom:14px;border-bottom:1px dashed var(--line);}
+  .lawbox .src:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+  .lawbox .src .tag{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--primary);font-weight:600;}
+  .lawbox .src p{font-size:13.5px;color:var(--ink-soft);margin:4px 0 0;}
+
+  footer{text-align:center;color:var(--ink-soft);font-size:12.5px;padding:30px 0 10px;}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">Trường ĐH Khoa học Sức khỏe · ĐHQG-HCM · Tuyển sinh 2026</div>
+    <h1>Công cụ tính điểm xét tuyển tổng hợp</h1>
+    <p class="sub">Nhập tay điểm THPT, ĐGNL, học bạ và các khoản điểm cộng - công cụ tự tính điểm xét tuyển tổng hợp (thang 100) theo công thức của Trường và Quy chế tuyển sinh của Bộ GD&ĐT, rồi so sánh với ngưỡng đảm bảo chất lượng đầu vào từng ngành.</p>
+  </div>
+  <svg class="ecg" viewBox="0 0 960 64" preserveAspectRatio="none"><path d="M0 40 L120 40 L140 10 L160 58 L180 40 L220 40 L240 26 L260 40 L960 40"/></svg>
+</header>
+
+<div class="wrap">
+
+  <div class="disclaimer">
+    <b>Căn cứ và giới hạn của công cụ:</b> tính toán dựa trên Thông báo số 27/TB-HĐTS (08/7/2026) và Quyết định 298/QĐ-KHSK của Trường ĐH Khoa học Sức khỏe, cùng Thông tư 06/2026/TT-BGDĐT (Quy chế tuyển sinh đại học) của Bộ GD&ĐT. Đây là công cụ tham khảo không chính thức; kết quả cuối cùng luôn căn cứ theo thông báo và hệ thống xét tuyển chính thức.
+    <ul>
+      <li>Với những phần văn bản không nêu rõ cách tính (quy đổi chứng chỉ TOEIC/VSTEP; cách áp dụng "giảm dần điểm ưu tiên" cho thang điểm xét tuyển tổng hợp 100), bạn vui lòng liên hệ Trường xác nhận trực tiếp.</li>
+    </ul>
+  </div>
+
+  <!-- STEP 1: Nganh -->
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">1</div>
+      <div>
+        <h2>Chọn ngành và tổ hợp môn</h2>
+        <div class="hint">Mỗi ngành có ngưỡng đảm bảo chất lượng đầu vào và tổ hợp môn xét tuyển riêng.</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="row2">
+        <div class="field">
+          <label for="nganh">Ngành / chương trình</label>
+          <select id="nganh"></select>
+        </div>
+        <div class="field">
+          <label for="tohop">Tổ hợp môn xét tuyển</label>
+          <select id="tohop"></select>
+        </div>
+      </div>
+      <div class="note" id="nganhInfo"></div>
+      <div class="note law">Ngoài ngưỡng riêng của Trường, Bộ GD&ĐT quy định một sàn chung cho mọi ngành đại học áp dụng từ thí sinh tốt nghiệp 2026: tổng điểm 3 môn thi tốt nghiệp THPT theo tổ hợp xét tuyển (hoặc dùng điểm Toán, Ngữ văn và một môn khác) phải đạt tối thiểu <b>15,00/30</b> (Điều 5 khoản 3, Thông tư 06/2026/TT-BGDĐT). Ngưỡng riêng của Trường (18–22 tuỳ ngành).</div>
+    </div>
+  </div>
+
+  <!-- STEP 2: THPT -->
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">2</div>
+      <div>
+        <h2>Điểm thi tốt nghiệp THPT 2026</h2>
+        <div class="hint">Theo tổ hợp môn xét tuyển, thang điểm 10 mỗi môn (khu vực 3, không nhân hệ số, không điểm cộng).</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="toggle-line">
+        <input type="checkbox" id="noThpt"> <label for="noThpt" style="margin:0;">Thí sinh tốt nghiệp THPT trước năm 2026 - không có điểm thi THPT 2026 (sẽ quy đổi từ ĐGNL)</label>
+      </div>
+      <div class="row3" id="thptInputs"></div>
+      <div class="note" id="thptSum"></div>
+
+      <fieldset style="margin-top:18px;">
+        <legend>Cách 2 để đạt ngưỡng: Toán + Ngữ văn + 1 môn khác</legend>
+        <div class="note" style="margin-top:0;">Khoản 1, Điều 9, TT 06/2026/TT-BGDĐT cho phép xét ngưỡng đầu vào bằng bộ điểm <b>Toán, Ngữ văn và một môn thi khác</b> (thay cho tổ hợp xét tuyển). Thí sinh <b>đạt ngưỡng nếu MỘT trong hai cách đạt</b>. Bộ điểm này chỉ dùng để kiểm tra ngưỡng - điểm xét tuyển tổng hợp ở khung kết quả vẫn tính theo tổ hợp môn ở Bước 1.</div>
+        <div class="toggle-line">
+          <input type="checkbox" id="dungCach2"> <label for="dungCach2" style="margin:0;">Tôi muốn kiểm tra ngưỡng thêm bằng bộ Toán/Ngữ văn/môn khác</label>
+        </div>
+        <div class="row3" id="cach2Inputs" style="display:none;">
+          <div class="field"><label>Toán (/10)</label><input type="number" min="0" max="10" step="0.05" id="c2Toan"></div>
+          <div class="field"><label>Ngữ văn (/10)</label><input type="number" min="0" max="10" step="0.05" id="c2Van"></div>
+          <div class="field"><label>Môn khác (/10)</label><input type="number" min="0" max="10" step="0.05" id="c2Khac"></div>
+        </div>
+        <div class="note" id="cach2Sum" style="display:none;"></div>
+      </fieldset>
+    </div>
+  </div>
+
+  <!-- STEP 3: DGNL -->
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">3</div>
+      <div>
+        <h2>Điểm thi Đánh giá năng lực (ĐGNL)</h2>
+        <div class="hint">Kỳ thi do ĐHQG-HCM tổ chức năm 2026, thang điểm tối đa 1200.</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="toggle-line">
+        <input type="checkbox" id="noDgnl"> <label for="noDgnl" style="margin:0;">Không có điểm ĐGNL (sẽ quy đổi từ điểm THPT: ĐGNL = THPT × 0,87)</label>
+      </div>
+      <div class="field" style="max-width:260px;">
+        <label for="dgnl">Điểm ĐGNL (/1200)</label>
+        <input type="number" id="dgnl" min="0" max="1200" step="1" placeholder="VD: 950">
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: Hoc ba -->
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">4</div>
+      <div>
+        <h2>Điểm học bạ (HB)</h2>
+        <div class="hint">Điểm trung bình môn (thang 10) theo tổ hợp xét tuyển, các năm lớp 10, 11, 12.</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <table class="subtable" id="hocbaTable"></table>
+      <div class="note" id="hbSum"></div>
+    </div>
+  </div>
+
+  <!-- STEP 5: Diem cong -->
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">5</div>
+      <div>
+        <h2>Điểm cộng (theo mục 5.2, QĐ 298)</h2>
+        <div class="hint">Chứng chỉ ngoại ngữ quốc tế, SAT, và/hoặc học sinh giỏi thuộc 149 trường THPT ưu tiên của ĐHQG-HCM.</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <fieldset>
+        <legend>Chứng chỉ ngoại ngữ / SAT</legend>
+        <div class="row3">
+          <div class="field">
+            <label for="ccLoai">Loại chứng chỉ</label>
+            <select id="ccLoai">
+              <option value="">Không có / khác</option>
+              <option value="IELTS">IELTS (≥6.0, thang 9.0)</option>
+              <option value="TOEFL_IBT">TOEFL iBT (≥79, thang 120)</option>
+              <option value="TOEFL_ITP">TOEFL ITP (≥550, thang 677)</option>
+            </select>
+          </div>
+          <div class="field" id="ccDiemWrap">
+            <label for="ccDiem">Điểm chứng chỉ</label>
+            <input type="number" id="ccDiem" step="0.1" placeholder="VD: 7.0">
+          </div>
+          <div class="field">
+            <label for="sat">Điểm SAT (/1600, nếu có)</label>
+            <input type="number" id="sat" min="0" max="1600" step="1" placeholder="VD: 1350">
+          </div>
+        </div>
+        <div class="note">Tối đa: (chứng chỉ + SAT) đóng góp không quá 5 điểm (thang 100) - đúng với trần chung của Bộ GD&ĐT là tổng điểm cộng không vượt 10% thang điểm xét (Điều 6 khoản 2c, TT 06/2026/TT-BGDĐT).</div>
+        <div class="note warn">Trường cũng chấp nhận chứng chỉ <b>TOEIC</b> (Nghe/Đọc ≥671 &amp; Nói/Viết ≥271) và <b>VSTEP</b> (từ Bậc 4) để cộng điểm, nhưng không công bố công thức quy đổi cụ thể sang thang điểm cộng cho hai loại này. Công cụ <b>không tự tính</b> phần điểm cộng cho TOEIC/VSTEP - nếu bạn có các chứng chỉ này, vui lòng liên hệ Phòng Đào tạo Đại học (028 7101 8787) để được xác nhận số điểm chính xác trước khi cộng vào tổng điểm.</div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Học sinh giỏi thuộc 149 trường THPT ưu tiên của ĐHQG-HCM</legend>
+        <div class="toggle-line">
+          <input type="checkbox" id="truong149"> <label for="truong149" style="margin:0;">Học ≥2 năm tại trường chuyên/năng khiếu trong danh sách, và học lực 3 năm THPT từ Tốt trở lên</label>
+        </div>
+        <div class="row3" id="tb149Wrap" style="display:none;">
+          <div class="field"><label>Điểm TB cả năm - Lớp 10</label><input type="number" id="tb10" min="0" max="10" step="0.01"></div>
+          <div class="field"><label>Điểm TB cả năm - Lớp 11</label><input type="number" id="tb11" min="0" max="10" step="0.01"></div>
+          <div class="field"><label>Điểm TB cả năm - Lớp 12</label><input type="number" id="tb12" min="0" max="10" step="0.01"></div>
+        </div>
+        <div class="note">Phần này đóng góp tối đa 5 điểm (thang 100), tính riêng với phần chứng chỉ/SAT ở trên - tổng điểm cộng tối đa 10/100.</div>
+      </fieldset>
+    </div>
+  </div>
+
+  <!-- STEP 6: Uu tien -->
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">6</div>
+      <div>
+        <h2>Điểm ưu tiên khu vực &amp; đối tượng</h2>
+        <div class="hint">Theo Điều 7, Thông tư 06/2026/TT-BGDĐT.</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="row2">
+        <div class="field">
+          <label for="khuvuc">Khu vực</label>
+          <select id="khuvuc">
+            <option value="0">Khu vực 3 (KV3) - không cộng</option>
+            <option value="0.8333">Khu vực 2 (KV2) - +0,25/30</option>
+            <option value="1.6667">Khu vực 2 nông thôn (KV2-NT) - +0,5/30</option>
+            <option value="2.5">Khu vực 1 (KV1) - +0,75/30</option>
+          </select>
+          <div class="note">KV1: xã/phường vùng đồng bào dân tộc thiểu số &amp; miền núi, xã đặc biệt khó khăn, xã/phường biên giới, hải đảo. KV2: phường thuộc tỉnh, hoặc xã của thành phố trực thuộc Trung ương (trừ diện KV1). KV2-NT: các địa phương còn lại, không thuộc KV1/KV2/KV3. KV3: các phường của thành phố trực thuộc Trung ương. (Phụ lục I, TT 06/2026/TT-BGDĐT)</div>
+        </div>
+        <div class="field">
+          <label for="doituong">Đối tượng ưu tiên</label>
+          <select id="doituong">
+            <option value="0">Không thuộc diện ưu tiên</option>
+            <option value="3.3333">Nhóm ưu tiên 2 (UT2, đối tượng 04–06) - +1,0/30</option>
+            <option value="6.6667">Nhóm ưu tiên 1 (UT1, đối tượng 01–03) - +2,0/30</option>
+          </select>
+          <div class="note">UT1 gồm: người dân tộc thiểu số thuộc KV1; thương/bệnh binh và quân nhân/công an xuất ngũ; thân nhân liệt sĩ, con thương/bệnh binh nặng (≥81%), con nạn nhân chất độc hoá học nặng, con Anh hùng LLVT/Lao động. UT2 gồm: TNXP/quân nhân tại ngũ được cử đi học; người dân tộc thiểu số ngoài KV1; con thương/bệnh binh nhẹ hơn; người khuyết tật nặng; giáo viên hoặc nhân viên y tế đã công tác đúng chuyên môn ≥3 năm khi dự tuyển đúng nhóm ngành. Thuộc nhiều diện chỉ được hưởng mức cao nhất. (Phụ lục II, TT 06/2026/TT-BGDĐT)</div>
+        </div>
+      </div>
+      <div class="note warn">Điều 7 khoản 4 (TT 06/2026/TT-BGDĐT) quy định điểm ưu tiên phải <b>giảm dần</b> khi tổng điểm 3 môn (thang 30) đạt từ 22,50 trở lên. Quy định này viết cho thang điểm 30 gốc; Trường chưa công bố cách áp dụng cho thang điểm xét tuyển tổng hợp 100 điểm của Phương thức 2. Vì vậy công cụ <b>hiển thị mức điểm ưu tiên đầy đủ theo Điều 7 khoản 1–2, chưa áp dụng giảm dần</b>. Nếu tổng điểm của bạn ở mức cao, điểm ưu tiên thực tế do Trường tính có thể thấp hơn số hiển thị ở đây - vui lòng xác nhận với Trường.</div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result">
+    <div class="result-top">
+      <div class="gauge">
+        <svg width="112" height="112" viewBox="0 0 112 112">
+          <circle cx="56" cy="56" r="46" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="12"/>
+          <circle id="gaugeRing" cx="56" cy="56" r="46" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 56 56)" stroke-dasharray="289" stroke-dashoffset="289"/>
+          <text x="56" y="61" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono" font-size="20" id="gaugeText">0</text>
+        </svg>
+      </div>
+      <div class="result-score">
+        <div class="big" id="tongDiem">0.00 <span>/ 100</span></div>
+        <div class="label">Điểm xét tuyển tổng hợp</div>
+        <div class="status-pill" id="statusNguong">-</div>
+      </div>
+    </div>
+    <div class="breakdown">
+      <div class="bd-item"><div class="k">THPT ×30%</div><div class="v" id="bdThpt">0.00</div></div>
+      <div class="bd-item"><div class="k">ĐGNL ×50%</div><div class="v" id="bdDgnl">0.00</div></div>
+      <div class="bd-item"><div class="k">Học bạ ×20%</div><div class="v" id="bdHb">0.00</div></div>
+      <div class="bd-item"><div class="k">Điểm cộng</div><div class="v" id="bdCong">0.00</div></div>
+      <div class="bd-item"><div class="k">Ưu tiên</div><div class="v" id="bdUuTien">0.00</div></div>
+    </div>
+    <div class="ref" id="refText"></div>
+  </div>
+
+  <!-- LEGAL BASIS -->
+  <div class="lawbox">
+    <h2>Căn cứ pháp lý &amp; nguồn dữ liệu</h2>
+    <div class="src">
+      <div class="tag">Thông tư 06/2026/TT-BGDĐT</div>
+      <p>Quy chế tuyển sinh các ngành đào tạo trình độ đại học và ngành Giáo dục Mầm non trình độ cao đẳng - Bộ GD&ĐT. Nguồn cho: định nghĩa điểm ưu tiên khu vực/đối tượng (Điều 7), ngưỡng đầu vào chung (Điều 9), sàn nguồn tuyển toàn quốc 15/30 (Điều 5.3), trần điểm cộng ≤10% thang xét (Điều 6.2c).</p>
+    </div>
+    <div class="src">
+      <div class="tag">Thông báo 27/TB-HĐTS (08/7/2026)</div>
+      <p>Trường ĐH Khoa học Sức khỏe công bố ngưỡng đảm bảo chất lượng đầu vào theo ngành và trọng số w1=30%, w2=50%, w3=20% của công thức xét tuyển tổng hợp - nguồn chính cho Bước 1 và công thức tổng ở khung kết quả.</p>
+    </div>
+    <div class="src">
+      <div class="tag">Quyết định 298/QĐ-KHSK (13/5/2026) và phụ lục</div>
+      <p>Thông tin tuyển sinh đại học chính quy 2026 của Trường - nguồn cho tổ hợp môn xét tuyển, điều kiện và công thức tính điểm cộng (mục 5.2), và công thức quy đổi khi thiếu điểm thành phần THPT/ĐGNL.</p>
+    </div>
+    <div class="src">
+      <div class="tag">Quyết định 1962/QĐ-BGDĐT (07/7/2026)</div>
+      <p>Bộ GD&ĐT xác định ngưỡng đảm bảo chất lượng đầu vào khối ngành sức khỏe có cấp giấy phép hành nghề năm 2026 - căn cứ cho các mức 22,00 / 20,00 / 18,00 theo ngành.</p>
+    </div>
+  </div>
+
+</div>
+
+<footer>Công cụ tham khảo, không thay thế thông báo tuyển sinh chính thức của Trường Đại học Khoa học Sức khỏe - ĐHQG-HCM.</footer>
+
+<script>
+const NGANH = {
+  yk:   {ten:'Y khoa', nguong:22, tohop:['B00','A02'], diem2025:25.60},
+  ykdh: {ten:'Y khoa (đặt hàng)', nguong:22, tohop:['B00','A02'], diem2025:null},
+  rhm:  {ten:'Răng - Hàm - Mặt', nguong:22, tohop:['B00','A00','A02'], diem2025:25.00},
+  duoc: {ten:'Dược học', nguong:20, tohop:['B00','A00','A02'], diem2025:21.50},
+  yhct: {ten:'Y học cổ truyền', nguong:20, tohop:['B00','A00','A02'], diem2025:20.10},
+  dd:   {ten:'Điều dưỡng', nguong:18, tohop:['B00','A00','A02'], diem2025:18.00},
+};
+const TOHOP_MON = {
+  B00: ['Toán','Hóa học','Sinh học'],
+  A00: ['Toán','Vật lý','Hóa học'],
+  A02: ['Toán','Vật lý','Sinh học'],
+};
+const CC_MAX = { IELTS:9, TOEFL_IBT:120, TOEFL_ITP:677 };
+
+const $ = id => document.getElementById(id);
+
+function initNganh(){
+  const sel = $('nganh');
+  sel.innerHTML = Object.entries(NGANH).map(([k,v])=>`<option value="${k}">${v.ten} - ngưỡng ${v.nguong.toFixed(2)}</option>`).join('');
+  sel.addEventListener('change', onNganhChange);
+  onNganhChange();
+}
+function onNganhChange(){
+  const key = $('nganh').value;
+  const n = NGANH[key];
+  const tohopSel = $('tohop');
+  tohopSel.innerHTML = n.tohop.map(t=>`<option value="${t}">${t} (${TOHOP_MON[t].join(', ')})</option>`).join('');
+  $('nganhInfo').innerHTML = `Ngưỡng đảm bảo chất lượng đầu vào (thí sinh KV3, thang 30, chưa nhân hệ số): <b>${n.nguong.toFixed(2)}</b> điểm.`
+    + (n.diem2025 ? ` Điểm chuẩn PT1 (theo THPT) năm 2025 - chỉ để tham khảo, phương thức khác năm nay: <b>${n.diem2025.toFixed(2)}</b>/30.` : '');
+  buildTHPT();
+  buildHocBa();
+  recalc();
+}
+
+function buildTHPT(){
+  const tohop = $('tohop').value;
+  const mons = TOHOP_MON[tohop];
+  $('thptInputs').innerHTML = mons.map((m,i)=>`
+    <div class="field"><label>${m} (/10)</label><input type="number" min="0" max="10" step="0.05" class="thptMon" data-i="${i}"></div>
+  `).join('');
+  document.querySelectorAll('.thptMon').forEach(inp=>inp.addEventListener('input', recalc));
+}
+
+function buildHocBa(){
+  const tohop = $('tohop').value;
+  const mons = TOHOP_MON[tohop];
+  let html = `<tr><th>Môn</th><th>Lớp 10</th><th>Lớp 11</th><th>Lớp 12</th></tr>`;
+  mons.forEach((m,i)=>{
+    html += `<tr><td>${m}</td>
+      <td><input type="number" min="0" max="10" step="0.01" class="hb" data-mon="${i}" data-nam="10"></td>
+      <td><input type="number" min="0" max="10" step="0.01" class="hb" data-mon="${i}" data-nam="11"></td>
+      <td><input type="number" min="0" max="10" step="0.01" class="hb" data-mon="${i}" data-nam="12"></td></tr>`;
+  });
+  $('hocbaTable').innerHTML = html;
+  document.querySelectorAll('.hb').forEach(inp=>inp.addEventListener('input', recalc));
+}
+
+document.addEventListener('change', e=>{ if(e.target.id==='tohop'){ buildTHPT(); buildHocBa(); recalc(); }});
+
+function num(v){ const n = parseFloat(v); return isNaN(n) ? 0 : n; }
+
+function computeTHPT30(){
+  const inputs = document.querySelectorAll('.thptMon');
+  let sum = 0, filled = 0;
+  inputs.forEach(i=>{ if(i.value!==''){ filled++; } sum += num(i.value); });
+  return {sum, filled, total: inputs.length};
+}
+function computeHB30(){
+  const cells = document.querySelectorAll('.hb');
+  const byMon = {};
+  cells.forEach(c=>{
+    const mon = c.dataset.mon;
+    byMon[mon] = byMon[mon] || [];
+    byMon[mon].push(num(c.value));
+  });
+  let sum30 = 0;
+  Object.values(byMon).forEach(arr=>{
+    const avg = (arr[0]+arr[1]+arr[2])/3;
+    sum30 += avg;
+  });
+  return sum30; // out of 30
+}
+
+$('ccLoai').addEventListener('change', ()=>{
+  const v = $('ccLoai').value;
+  $('ccDiemWrap').style.display = v==='' ? 'none' : 'block';
+  recalc();
+});
+['ccDiem','sat'].forEach(id=>$(id).addEventListener('input', recalc));
+
+$('truong149').addEventListener('change', ()=>{
+  $('tb149Wrap').style.display = $('truong149').checked ? 'grid' : 'none';
+  recalc();
+});
+['tb10','tb11','tb12'].forEach(id=>$(id).addEventListener('input', recalc));
+['khuvuc','doituong','noThpt','noDgnl','dgnl'].forEach(id=>$(id).addEventListener('input', recalc));
+['noThpt','noDgnl'].forEach(id=>$(id).addEventListener('change', recalc));
+
+$('dungCach2').addEventListener('change', ()=>{
+  const on = $('dungCach2').checked;
+  $('cach2Inputs').style.display = on ? 'grid' : 'none';
+  $('cach2Sum').style.display = on ? 'block' : 'none';
+  recalc();
+});
+['c2Toan','c2Van','c2Khac'].forEach(id=>$(id).addEventListener('input', recalc));
+
+function computeCach2(){
+  if(!$('dungCach2').checked) return null;
+  const t = $('c2Toan').value, v = $('c2Van').value, k = $('c2Khac').value;
+  const filled = [t,v,k].filter(x=>x!=='').length;
+  const sum = num(t)+num(v)+num(k);
+  return {sum, filled};
+}
+
+function diemCongCCSAT(){
+  const loai = $('ccLoai').value;
+  let tyle = 0;
+  if(loai && CC_MAX[loai]){
+    tyle = num($('ccDiem').value)/CC_MAX[loai];
+  }
+  const tySat = num($('sat').value)/1600;
+  let phan = 5*tyle + 5*tySat;
+  if(phan>5) phan=5;
+  if(phan<0) phan=0;
+  return phan;
+}
+function diemCong149(){
+  if(!$('truong149').checked) return 0;
+  const tb = (num($('tb10').value)+num($('tb11').value)+num($('tb12').value))/3;
+  let phan = 5*(tb/10);
+  if(phan>5) phan=5;
+  if(phan<0) phan=0;
+  return phan;
+}
+
+function recalc(){
+  const n = NGANH[$('nganh').value];
+
+  const thptRaw = computeTHPT30();
+  let thpt100 = thptRaw.sum/30*100;
+
+  let dgnlRaw = num($('dgnl').value);
+  let dgnl100 = dgnlRaw/1200*100;
+
+  const noThpt = $('noThpt').checked;
+  const noDgnl = $('noDgnl').checked;
+
+  if(noDgnl && !noThpt){
+    dgnl100 = thpt100 * 0.87;
+  }
+  if(noThpt && !noDgnl){
+    thpt100 = dgnl100 * 1.15;
+    if(thpt100>100) thpt100=100;
+  }
+
+  const hb30 = computeHB30();
+  const hb100 = hb30/30*100;
+
+  const congCC = diemCongCCSAT();
+  const cong149 = diemCong149();
+  const tongCong = congCC + cong149;
+
+  let truocUuTien = 0.30*thpt100 + 0.50*dgnl100 + 0.20*hb100 + tongCong;
+
+  // Điều 7 khoản 4 (TT 06/2026) quy định giảm dần điểm ưu tiên khi tổng điểm (thang 30) >= 22,50,
+  // nhưng chỉ áp dụng rõ ràng cho thang 30 gốc. Trường chưa công bố cách áp dụng cho thang 100
+  // của công thức tổng hợp, nên công cụ không suy diễn - hiển thị mức ưu tiên đầy đủ.
+  let mucUuTien = num($('khuvuc').value) + num($('doituong').value);
+
+  let tong = truocUuTien + mucUuTien;
+  if(tong>100) tong=100;
+  if(tong<0) tong=0;
+
+  $('thptSum').innerHTML = thptRaw.filled>0
+    ? `Tổng điểm THPT (thô, thang 30): <b>${thptRaw.sum.toFixed(2)}</b> - quy đổi thang 100: <b>${thpt100.toFixed(2)}</b>`
+    : `Nhập điểm 3 môn để tính tổng thang 30.`;
+  $('hbSum').innerHTML = `Tổng điểm học bạ (thang 30): <b>${hb30.toFixed(2)}</b> - quy đổi thang 100: <b>${hb100.toFixed(2)}</b>`;
+
+  $('tongDiem').innerHTML = `${tong.toFixed(2)} <span>/ 100</span>`;
+  $('bdThpt').textContent = (0.30*thpt100).toFixed(2);
+  $('bdDgnl').textContent = (0.50*dgnl100).toFixed(2);
+  $('bdHb').textContent = (0.20*hb100).toFixed(2);
+  $('bdCong').textContent = tongCong.toFixed(2);
+  $('bdUuTien').textContent = mucUuTien.toFixed(2);
+
+  // Kiểm tra ngưỡng: đạt nếu MỘT trong hai cách đạt
+  // Cách 1: tổng 3 môn theo tổ hợp xét tuyển; Cách 2: Toán + Ngữ văn + 1 môn khác (Điều 9 khoản 1, TT 06/2026)
+  const cach2 = computeCach2();
+  const cach1Done = thptRaw.filled >= thptRaw.total;
+  const cach1Pass = cach1Done && thptRaw.sum >= n.nguong;
+  const cach2Done = cach2 && cach2.filled >= 3;
+  const cach2Pass = cach2Done && cach2.sum >= n.nguong;
+
+  if($('cach2Sum').style.display !== 'none'){
+    $('cach2Sum').innerHTML = cach2Done
+      ? `Tổng Toán + Ngữ văn + môn khác (thang 30): <b>${cach2.sum.toFixed(2)}</b> - ${cach2Pass ? '<span style="color:var(--good);font-weight:600;">đạt ngưỡng</span>' : '<span style="color:var(--bad);font-weight:600;">chưa đạt ngưỡng</span>'} (${n.nguong.toFixed(2)}).`
+      : `Nhập đủ 3 điểm để kiểm tra ngưỡng theo cách này.`;
+  }
+
+  const pill = $('statusNguong');
+  if(!cach1Done && !cach2Done){
+    pill.textContent = 'Nhập đủ điểm THPT để kiểm tra ngưỡng';
+    pill.className = 'status-pill';
+    pill.style.background = 'rgba(255,255,255,.12)';
+    pill.style.color = '#CFE3DE';
+  } else if(cach1Pass || cach2Pass){
+    pill.style.background = '';
+    pill.style.color = '';
+    const via = cach1Pass && cach2Pass ? 'cả 2 cách' : (cach1Pass ? 'tổ hợp xét tuyển' : 'Toán/Ngữ văn/môn khác');
+    pill.textContent = `✓ Đạt ngưỡng đầu vào (${n.nguong.toFixed(2)}) - theo ${via}`;
+    pill.className = 'status-pill pass';
+  } else {
+    pill.style.background = '';
+    pill.style.color = '';
+    pill.textContent = `✗ Chưa đạt ngưỡng đầu vào (${n.nguong.toFixed(2)})`;
+    pill.className = 'status-pill fail';
+  }
+
+  $('refText').textContent = n.diem2025
+    ? `Tham khảo: điểm chuẩn phương thức xét theo điểm thi THPT năm 2025 của ngành ${n.ten} là ${n.diem2025.toFixed(2)}/30 (công thức 2025 khác công thức tổng hợp năm 2026, chỉ mang tính tham khảo).`
+    : ``;
+
+  const circumference = 2*Math.PI*46;
+  const offset = circumference - (tong/100)*circumference;
+  $('gaugeRing').setAttribute('stroke-dasharray', circumference.toFixed(1));
+  $('gaugeRing').setAttribute('stroke-dashoffset', offset.toFixed(1));
+  $('gaugeText').textContent = Math.round(tong);
+}
+
+initNganh();
+recalc();
+</script>
+</body>
+</html>
